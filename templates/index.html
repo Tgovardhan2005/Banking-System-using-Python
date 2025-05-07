@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            overflow-x: hidden;
+        }
+        .nav-gradient {
+            background: linear-gradient(90deg, #1e40af 0%, #3b82f6 100%);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary {
+            transition: all 0.3s ease;
+            background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+        }
+        .feature-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .hero-section {
+            background-image: url('/api/placeholder/1200/600');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .hero-overlay {
+            background: linear-gradient(90deg, rgba(30, 64, 175, 0.8) 0%, rgba(59, 130, 246, 0.7) 100%);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: white;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .animated-bg {
+            animation: gradientBG 15s ease infinite;
+            background-size: 400% 400%;
+        }
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+        .testimonial-section {
+            background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-gradient p-6 text-white sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-landmark text-2xl"></i>
+                <h1 class="text-3xl font-semibold tracking-wide">Banking System</h1>
+            </div>
+            <div class="space-x-6">
+                <a href="{{ url_for('login') }}" class="nav-link text-lg hover:text-gray-200 transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </a>
+                <a href="{{ url_for('register') }}" class="nav-link text-lg hover:text-gray-200 transition">
+                    <i class="fas fa-user-plus mr-2"></i>Register
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="hero-section w-full py-20">
+        <div class="hero-overlay w-full h-full py-16">
+            <div class="container mx-auto px-6">
+                <div class="text-center text-white">
+                    <h2 class="text-5xl font-bold mb-6 leading-tight">Welcome to Your Banking Solution</h2>
+                    <p class="text-xl mb-8 max-w-2xl mx-auto">Manage your finances securely and effortlessly with our advanced banking system.</p>
+                    <a href="{{ url_for('register') }}" 
+                       class="btn-primary inline-block text-white px-8 py-4 rounded-full text-lg font-medium">
+                       <i class="fas fa-rocket mr-2"></i>Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto mt-20 px-6">
+        <h3 class="text-3xl font-bold text-center text-gray-800 mb-12">Why Choose Our Banking System?</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="feature-card rounded-xl p-6 shadow-lg border border-blue-100">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-4 mx-auto">
+                    <i class="fas fa-shield-alt text-blue-600 text-2xl"></i>
+                </div>
+                <h4 class="text-xl font-semibold text-center mb-3">Secure Banking</h4>
+                <p class="text-gray-600 text-center">Advanced encryption and security protocols to keep your financial data safe.</p>
+            </div>
+            
+            <div class="feature-card rounded-xl p-6 shadow-lg border border-blue-100">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-4 mx-auto">
+                    <i class="fas fa-mobile-alt text-blue-600 text-2xl"></i>
+                </div>
+                <h4 class="text-xl font-semibold text-center mb-3">Mobile Banking</h4>
+                <p class="text-gray-600 text-center">Access your accounts anytime, anywhere with our user-friendly mobile platform.</p>
+            </div>
+            
+            <div class="feature-card rounded-xl p-6 shadow-lg border border-blue-100">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-4 mx-auto">
+                    <i class="fas fa-chart-line text-blue-600 text-2xl"></i>
+                </div>
+                <h4 class="text-xl font-semibold text-center mb-3">Financial Tools</h4>
+                <p class="text-gray-600 text-center">Powerful tools to manage, track, and grow your finances efficiently.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="testimonial-section w-full py-16 mt-20">
+        <div class="container mx-auto px-6">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-12">What Our Customers Say</h3>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md max-w-md">
+                    <p class="italic text-gray-600 mb-4">"This banking system has transformed how I manage my finances. The security features give me peace of mind."</p>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 font-semibold">JD</span>
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-medium">John Doe</p>
+                            <p class="text-sm text-gray-500">Customer since 2022</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md max-w-md">
+                    <p class="italic text-gray-600 mb-4">"The mobile app is intuitive and lets me handle all my banking needs on the go. Highly recommended!"</p>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 font-semibold">JS</span>
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-medium">Jane Smith</p>
+                            <p class="text-sm text-gray-500">Customer since 2023</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-12 mt-20">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between">
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-landmark text-2xl"></i>
+                        <h4 class="text-2xl font-semibold">Banking System</h4>
+                    </div>
+                    <p class="text-gray-400 max-w-sm">Secure, reliable banking solutions for all your financial needs.</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-8">
+                    <div>
+                        <h5 class="font-semibold mb-4">Services</h5>
+                        <ul class="space-y-2 text-gray-400">
+                            <li>Personal Banking</li>
+                            <li>Business Banking</li>
+                            <li>Online Services</li>
+                            <li>Mobile Banking</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-semibold mb-4">Support</h5>
+                        <ul class="space-y-2 text-gray-400">
+                            <li>FAQ</li>
+                            <li>Contact Us</li>
+                            <li>Help Center</li>
+                            <li>Security</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-semibold mb-4">Connect</h5>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white transition">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition">
+                                <i class="fab fa-linkedin-in text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-white transition">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400">
+                <p>© 2025 Banking System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

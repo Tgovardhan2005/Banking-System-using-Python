@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Banking System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+        }
+        .nav-gradient {
+            background: linear-gradient(90deg, #1e40af 0%, #3b82f6 100%);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-primary {
+            transition: transform 0.2s, background-color 0.3s;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            background-color: #2563eb;
+        }
+        input, select {
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #3b82f6 !important;
+            outline: none;
+        }
+        table tr {
+            transition: background-color 0.3s;
+        }
+        table tr:hover {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-gradient p-6 text-white shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-semibold tracking-wide">Banking System</h1>
+            <div class="space-x-4">
+                <span class="text-lg">Welcome, {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="text-lg hover:underline hover:text-gray-200 transition">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mx-auto mt-12 p-6">
+        {% if get_flashed_messages(with_categories=true) %}
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+                <div class="p-4 mb-6 text-center rounded-lg
+                    {{ 'bg-green-100 text-green-700' if category == 'success' else 'bg-red-100 text-red-700' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="card p-8 mb-8">
+            <h2 class="text-3xl font-semibold text-gray-800 mb-6">Account Overview</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <p class="text-lg text-gray-700">Current Balance: <span class="font-semibold text-blue-600">${{ "%.2f" % balance }}</span></p>
+                <p class="text-lg text-gray-700">Full Name: <span class="font-semibold">{{ full_name or 'Not set' }}</span></p>
+                <p class="text-lg text-gray-700">Phone: <span class="font-semibold">{{ phone or 'Not set' }}</span></p>
+                <p class="text-lg text-gray-700">Email: <span class="font-semibold">{{ email }}</span></p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Deposit</h3>
+                <form method="POST" action="{{ url_for('deposit') }}">
+                    <div class="mb-4">
+                        <label for="deposit-amount" class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <input type="number" name="amount" id="deposit-amount" step="0.01" min="0.01"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <button type="submit" 
+                            class="btn-primary w-full bg-blue-600 text-white p-3 rounded-lg font-medium">
+                        Deposit
+                    </button>
+                </form>
+            </div>
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Withdraw</h3>
+                <form method="POST" action="{{ url_for('withdraw') }}">
+                    <div class="mb-4">
+                        <label for="withdraw-amount" class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <input type="number" name="amount" id="withdraw-amount" step="0.01" min="0.01"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <button type="submit" 
+                            class="btn-primary w-full bg-blue-600 text-white p-3 rounded-lg font-medium">
+                        Withdraw
+                    </button>
+                </form>
+            </div>
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Transfer Money</h3>
+                <form method="POST" action="{{ url_for('transfer') }}">
+                    <div class="mb-4">
+                        <label for="recipient_id" class="block text-sm font-medium text-gray-700 mb-2">Recipient</label>
+                        <select name="recipient_id" id="recipient_id" 
+                                class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                                required>
+                            <option value="">Select Recipient</option>
+                            {% for user in users %}
+                                <option value="{{ user[0] }}">{{ user[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transfer-amount" class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <input type="number" name="amount" id="transfer-amount" step="0.01" min="0.01"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <button type="submit" 
+                            class="btn-primary w-full bg-blue-600 text-white p-3 rounded-lg font-medium">
+                        Transfer
+                    </button>
+                </form>
+            </div>
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Add New Account</h3>
+                <form method="POST" action="{{ url_for('add_account') }}">
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" name="username" id="username" 
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" name="password" id="password" 
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" name="email" id="email" 
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="full_name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" name="full_name" id="full_name" 
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                        <input type="text" name="phone" id="phone" 
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <button type="submit" 
+                            class="btn-primary w-full bg-blue-600 text-white p-3 rounded-lg font-medium">
+                        Add Account
+                    </button>
+                </form>
+            </div>
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Edit Account Details</h3>
+                <form method="POST" action="{{ url_for('edit_account') }}">
+                    <div class="mb-4">
+                        <label for="edit_full_name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" name="full_name" id="edit_full_name" value="{{ full_name or '' }}"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="edit_phone" class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                        <input type="text" name="phone" id="edit_phone" value="{{ phone or '' }}"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="edit_email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" name="email" id="edit_email" value="{{ email }}"
+                               class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" 
+                               required>
+                    </div>
+                    <button type="submit" 
+                            class="btn-primary w-full bg-blue-600 text-white p-3 rounded-lg font-medium">
+                        Update Details
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card p-8">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">Transaction History</h3>
+            {% if transactions %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-4 text-gray-700">Type</th>
+                                <th class="p-4 text-gray-700">Amount</th>
+                                <th class="p-4 text-gray-700">Date</th>
+                                <th class="p-4 text-gray-700">Recipient</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr class="border-b">
+                                    <td class="p-4 text-gray-600">{{ transaction[0] }}</td>
+                                    <td class="p-4 text-gray-600">${{ "%.2f" % transaction[1] }}</td>
+                                    <td class="p-4 text-gray-600">{{ transaction[2] }}</td>
+                                    <td class="p-4 text-gray-600">{{ transaction[4] or 'N/A' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-gray-600">No transactions yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

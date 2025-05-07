@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} - Banking System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #e2e8f0;
+        }
+        .nav-gradient {
+            background: linear-gradient(90deg, #1e40af 0%, #3b82f6 100%);
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #1e40af 0%, #3b82f6 100%);
+            transition: transform 0.3s;
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .dark-mode .card {
+            background: #1e293b;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-primary {
+            transition: transform 0.2s, background-color 0.3s;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            background-color: #2563eb;
+        }
+        input, select {
+            transition: border-color 0.3s, background 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #3b82f6 !important;
+            outline: none;
+        }
+        .dark-mode input, .dark-mode select {
+            background: #374151;
+            color: #e2e8f0;
+            border-color: #4b5563;
+        }
+        table tr {
+            transition: background-color 0.3s;
+        }
+        table tr:hover {
+            background-color: #f9fafb;
+        }
+        .dark-mode table tr:hover {
+            background-color: #2d3748;
+        }
+        .modal {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .dark-mode .modal-content {
+            background: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen">
+        {% if session.user_id %}
+        <div class="sidebar w-64 p-6 text-white fixed h-full transform transition-transform -translate-x-full md:translate-x-0 z-20">
+            <h1 class="text-2xl font-semibold mb-8">Banking System</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}" class="flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                </a>
+                <button onclick="openModal('depositModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-plus-circle mr-3"></i> Deposit
+                </button>
+                <button onclick="openModal('withdrawModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-minus-circle mr-3"></i> Withdraw
+                </button>
+                <button onclick="openModal('transferModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-exchange-alt mr-3"></i> Transfer
+                </button>
+                <button onclick="openModal('addAccountModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-user-plus mr-3"></i> Add Account
+                </button>
+                <button onclick="openModal('editAccountModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-user-edit mr-3"></i> Edit Account
+                </button>
+                <button onclick="openModal('currencyModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-coins mr-3"></i> Convert Currency
+                </button>
+                <button onclick="openModal('statementModal')" class="w-full text-left flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-file-alt mr-3"></i> Account Statement
+                </button>
+                <a href="{{ url_for('logout') }}" class="flex items-center py-3 px-4 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-sign-out-alt mr-3"></i> Logout
+                </a>
+            </nav>
+        </div>
+        <div class="md:ml-64 flex-1">
+        {% else %}
+        <div class="flex-1">
+            <nav class="nav-gradient p-6 text-white shadow-lg">
+                <div class="container mx-auto flex justify-between items-center">
+                    <h1 class="text-3xl font-semibold tracking-wide">Banking System</h1>
+                    <div class="space-x-4">
+                        <a href="{{ url_for('login') }}" class="text-lg hover:underline hover:text-gray-200 transition">Login</a>
+                        <a href="{{ url_for('register') }}" class="text-lg hover:underline hover:text-gray-200 transition">Register</a>
+                    </div>
+                </div>
+            </nav>
+        {% endif %}
+            <div class="container mx-auto p-6">
+                {% if get_flashed_messages(with_categories=true) %}
+                    {% for category, message in get_flashed_messages(with_categories=true) %}
+                        <div class="p-4 mb-6 text-center rounded-lg
+                            {{ 'bg-green-100 text-green-700' if category == 'success' else 'bg-red-100 text-red-700' }}
+                            dark:bg-green-800 dark:text-green-200 dark:bg-red-800 dark:text-red-200">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button onclick="toggleDarkMode()" class="fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Modals -->
+    {% if session.user_id %}
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Deposit</h3>
+            <form method="POST" action="{{ url_for('deposit') }}">
+                <div class="mb-4">
+                    <label for="deposit-amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount</label>
+                    <input type="number" name="amount" id="deposit-amount" step="0.01" min="0.01"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="deposit-category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                    <select name="category" id="deposit-category" class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600">
+                        <option value="">Select Category</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Gift">Gift</option>
+                        <option value="Savings">Savings</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Deposit</button>
+                    <button type="button" onclick="closeModal('depositModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Withdraw</h3>
+            <form method="POST" action="{{ url_for('withdraw') }}">
+                <div class="mb-4">
+                    <label for="withdraw-amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount</label>
+                    <input type="number" name="amount" id="withdraw-amount" step="0.01" min="0.01"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="withdraw-category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                    <select name="category" id="withdraw-category" class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600">
+                        <option value="">Select Category</option>
+                        <option value="Food">Food</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Withdraw</button>
+                    <button type="button" onclick="closeModal('withdrawModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div id="transferModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Transfer Money</h3>
+            <form method="POST" action="{{ url_for('transfer') }}">
+                <div class="mb-4">
+                    <label for="recipient_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Recipient</label>
+                    <select name="recipient_id" id="recipient_id" 
+                            class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                            required>
+                        <option value="">Select Recipient</option>
+                        {% for user in users %}
+                            <option value="{{ user[0] }}">{{ user[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="transfer-amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount</label>
+                    <input type="number" name="amount" id="transfer-amount" step="0.01" min="0.01"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="transfer-category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Category</label>
+                    <select name="category" id="transfer-category" class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600">
+                        <option value="">Select Category</option>
+                        <option value="Gift">Gift</option>
+                        <option value="Payment">Payment</option>
+                        <option value="Loan">Loan</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Transfer</button>
+                    <button type="button" onclick="closeModal('transferModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div id="addAccountModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Add New Account</h3>
+            <form method="POST" action="{{ url_for('add_account') }}">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username</label>
+                    <input type="text" name="username" id="username" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                    <input type="password" name="password" id="password" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                    <input type="email" name="email" id="email" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="full_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                    <input type="text" name="full_name" id="full_name" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone</label>
+                    <input type="text" name="phone" id="phone" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Add Account</button>
+                    <button type="button" onclick="closeModal('addAccountModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Account Modal -->
+    <div id="editAccountModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Edit Account Details</h3>
+            <form method="POST" action="{{ url_for('edit_account') }}">
+                <div class="mb-4">
+                    <label for="edit_full_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                    <input type="text" name="full_name" id="edit_full_name" value="{{ full_name or '' }}"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="edit_phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone</label>
+                    <input type="text" name="phone" id="edit_phone" value="{{ phone or '' }}"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="edit_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                    <input type="email" name="email" id="edit_email" value="{{ email }}"
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Update Details</button>
+                    <button type="button" onclick="closeModal('editAccountModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Currency Converter Modal -->
+    <div id="currencyModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Convert Currency</h3>
+            <form method="POST" action="{{ url_for('convert_currency') }}">
+                <div class="mb-4">
+                    <label for="currency" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Currency</label>
+                    <select name="currency" id="currency" 
+                            class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                            required>
+                        <option value="">Select Currency</option>
+                        {% for currency in currencies %}
+                            <option value="{{ currency }}">{{ currency }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Convert</button>
+                    <button type="button" onclick="closeModal('currencyModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Statement Modal -->
+    <div id="statementModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-content p-8 max-w-md w-full">
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Generate Account Statement</h3>
+            <form method="POST" action="{{ url_for('account_statement') }}">
+                <div class="mb-4">
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Date</label>
+                    <input type="date" name="start_date" id="start_date" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="mb-4">
+                    <label for="end_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Date</label>
+                    <input type="date" name="end_date" id="end_date" 
+                           class="p-3 w-full border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:border-gray-600" 
+                           required>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="submit" class="btn-primary flex-1 bg-blue-600 text-white p-3 rounded-lg font-medium">Generate PDF</button>
+                    <button type="button" onclick="closeModal('statementModal')" class="flex-1 bg-gray-600 text-white p-3 rounded-lg font-medium hover:bg-gray-700">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        });
+    </script>
+</body>
+</html>
