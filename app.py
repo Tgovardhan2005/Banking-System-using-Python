@@ -174,7 +174,7 @@ def withdraw():
 @app.route('/add_account', methods=['POST'])
 def add_account():
     if 'user_id' not in session:
-        flash('Please login first.', 'error')
+        flash('Please login first.', 'error')   
         return redirect(url_for('login'))
     
     username = request.form['username']
